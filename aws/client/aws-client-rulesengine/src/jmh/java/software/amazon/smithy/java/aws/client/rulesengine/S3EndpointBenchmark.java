@@ -125,6 +125,8 @@ public class S3EndpointBenchmark {
                         mode -> buildTrait(SERVICE, mode, TRANSFORM_COMBOS.get(mode)));
                 if ("trait".equals(engine)) {
                     return ENGINE.createResolver(trait);
+                } else if ("codegen".equals(engine)) {
+                    return ENGINE.createGeneratedResolver(trait);
                 }
                 var bytecode = ENGINE.compile(trait);
                 System.out.println("[bytecode] " + treeMode
@@ -210,7 +212,7 @@ public class S3EndpointBenchmark {
          * Where the program comes from: {@code bytecode} compiles the BDD trait to bytecode first, and
          * {@code trait} builds node trees straight from the trait. Both run the same evaluator.
          */
-        @Param({"bytecode", "trait"})
+        @Param({"bytecode", "trait", "codegen"})
         private String engine;
 
         EndpointResolver resolver;
@@ -678,7 +680,9 @@ public class S3EndpointBenchmark {
 
     private static EndpointResolver newResolver(ParamState params) {
         var trait = SharedResolver.TRAITS.get(params.treeMode);
-        if ("trait".equals(params.engine)) {
+        if ("codegen".equals(params.engine)) {
+            return SharedResolver.ENGINE.createGeneratedResolver(trait);
+        } else if ("trait".equals(params.engine)) {
             return SharedResolver.ENGINE.createResolver(trait);
         }
         return new BytecodeEndpointResolver(SharedResolver.ENGINE.compile(trait),
